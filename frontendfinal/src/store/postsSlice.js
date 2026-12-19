@@ -22,6 +22,18 @@ export const fetchUserPosts = createAsyncThunk("posts/fetchUserPosts", async (us
   return res.data;
 });
 
+// GET /api/posts/saved  -> my saved posts
+export const fetchSavedPosts = createAsyncThunk("posts/fetchSavedPosts", async () => {
+  const res = await api.get("/posts/saved");
+  return res.data;
+});
+
+// GET /api/posts/:id  -> one post (shared link page)
+export const fetchPost = createAsyncThunk("posts/fetchPost", async (postId) => {
+  const res = await api.get(`/posts/${postId}`);
+  return res.data;
+});
+
 // POST /api/posts  (FormData: image, caption)
 export const createPost = createAsyncThunk("posts/createPost", async (formData) => {
   const res = await api.post("/posts", formData);
@@ -54,12 +66,18 @@ const initialState = {
   explorePosts: [],
   profilePosts: [],
   profileUsername: "", // whose posts are in profilePosts
+  savedPosts: [],
+  singlePost: null, // the post on the /post/:id page
+  singlePostNotFound: false,
   creating: false,
   createError: "",
 };
 
-// The same post can be in the feed AND on a profile -> find it in both
-const findPost = (state, postId) => [...state.feed, ...state.profilePosts].filter((post) => post._id === postId);
+// The same post can be in many lists (feed, profile, explore, saved...) -> find it in all of them
+const findPost = (state, postId) =>
+  [...state.feed, ...state.profilePosts, ...state.explorePosts, ...state.savedPosts, state.singlePost].filter(
+    (post) => post?._id === postId
+  );
 
 const postsSlice = createSlice({
   name: "posts",
@@ -88,6 +106,19 @@ const postsSlice = createSlice({
       .addCase(fetchUserPosts.fulfilled, (state, action) => {
         state.profilePosts = action.payload;
       })
+      .addCase(fetchSavedPosts.fulfilled, (state, action) => {
+        state.savedPosts = action.payload;
+      })
+      .addCase(fetchPost.pending, (state) => {
+        state.singlePost = null;
+        state.singlePostNotFound = false;
+      })
+      .addCase(fetchPost.fulfilled, (state, action) => {
+        state.singlePost = action.payload;
+      })
+      .addCase(fetchPost.rejected, (state) => {
+        state.singlePostNotFound = true;
+      })
       // Create post: show it at the top of the feed (and on my profile)
       .addCase(createPost.pending, (state) => {
         state.creating = true;
@@ -105,6 +136,9 @@ const postsSlice = createSlice({
       .addCase(deletePost.fulfilled, (state, action) => {
         state.feed = state.feed.filter((post) => post._id !== action.payload);
         state.profilePosts = state.profilePosts.filter((post) => post._id !== action.payload);
+        state.explorePosts = state.explorePosts.filter((post) => post._id !== action.payload);
+        state.savedPosts = state.savedPosts.filter((post) => post._id !== action.payload);
+        if (state.singlePost?._id === action.payload) state.singlePostNotFound = true;
       })
       .addCase(toggleLike.fulfilled, (state, action) => {
         const { postId, liked, myId } = action.payload;

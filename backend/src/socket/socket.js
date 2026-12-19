@@ -25,6 +25,10 @@ export const initSocket = (server) => {
     onlineUsers.add(socket.userId);
     io.emit("getOnlineUsers", [...onlineUsers]);
 
+    // Typing indicator: tell the other person "I am typing..." / "I stopped typing"
+    socket.on("typing", (toUserId) => io.to(String(toUserId)).emit("typing", socket.userId));
+    socket.on("stopTyping", (toUserId) => io.to(String(toUserId)).emit("stopTyping", socket.userId));
+
     socket.on("disconnect", () => {
       onlineUsers.delete(socket.userId);
       io.emit("getOnlineUsers", [...onlineUsers]);

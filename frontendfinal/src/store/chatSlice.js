@@ -24,6 +24,12 @@ export const sendMessage = createAsyncThunk("chat/sendMessage", async ({ userId,
   return res.data;
 });
 
+// Share a post with one or more people (it is sent as a chat message to each of them)
+export const sharePostInChat = createAsyncThunk("chat/sharePostInChat", async ({ postId, userIds, text }, { dispatch }) => {
+  await Promise.all(userIds.map((userId) => api.post(`/chat/${userId}`, { postId, text })));
+  dispatch(fetchChats());
+});
+
 // ---------- Real-time (Socket.IO) ----------
 
 export const connectSocket = () => (dispatch) => {
@@ -35,11 +41,19 @@ export const connectSocket = () => (dispatch) => {
     dispatch(messageReceived(message));
     dispatch(fetchChats());
   });
+  socket.on("typing", (userId) => dispatch(setTyping({ userId, typing: true })));
+  socket.on("stopTyping", (userId) => dispatch(setTyping({ userId, typing: false })));
 };
+
+// Tell the other person "I am typing..." / "I stopped typing"
+export const startTyping = (toUserId) => socket.emit("typing", toUserId);
+export const stopTyping = (toUserId) => socket.emit("stopTyping", toUserId);
 
 export const disconnectSocket = () => () => {
   socket.off("getOnlineUsers");
   socket.off("newMessage");
+  socket.off("typing");
+  socket.off("stopTyping");
   socket.disconnect();
 };
 
@@ -50,6 +64,7 @@ const initialState = {
   activeUser: null, // the person I'm chatting with
   messages: [],
   onlineUsers: [], // ids of online users
+  typingUsers: [], // ids of users typing to me right now
 };
 
 const chatSlice = createSlice({
@@ -61,7 +76,14 @@ const chatSlice = createSlice({
     },
     // New message from Socket.IO: show it if that chat is open
     messageReceived: (state, action) => {
-      if (action.payload.sender === state.activeUser?._id) state.messages.push(action.payload);
+      const { sender } = action.payload;
+      if (sender === state.activeUser?._id) state.messages.push(action.payload);
+      state.typingUsers = state.typingUsers.filter((id) => id !== sender); // they sent it, so they stopped typing
+    },
+    setTyping: (state, action) => {
+      const { userId, typing } = action.payload;
+      state.typingUsers = state.typingUsers.filter((id) => id !== userId);
+      if (typing) state.typingUsers.push(userId);
     },
     closeChat: (state) => {
       state.activeUser = null;
@@ -80,11 +102,11 @@ const chatSlice = createSlice({
         state.messages = action.payload;
       })
       .addCase(sendMessage.fulfilled, (state, action) => {
-        state.messages.push(action.payload);
+        if (action.meta.arg.userId === state.activeUser?._id) state.messages.push(action.payload);
       })
       .addCase(logout, () => initialState);
   },
 });
 
-export const { setOnlineUsers, messageReceived, closeChat } = chatSlice.actions;
+export const { setOnlineUsers, messageReceived, setTyping, closeChat } = chatSlice.actions;
 export default chatSlice.reducer;

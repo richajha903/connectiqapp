@@ -1,13 +1,27 @@
 import User from "../models/User.js";
 import { uploadImage } from "../config/cloudinary.js";
 
-const PUBLIC_FIELDS = "-email"; // other users should not see your email
+const PUBLIC_FIELDS = "-email -saved"; // other users should not see your email or saved posts
 
 // GET /api/users/:username
 export const getProfile = async (req, res) => {
   const user = await User.findOne({ username: req.params.username }).select(PUBLIC_FIELDS);
   if (!user) return res.status(404).json({ message: "User not found" });
   res.json(user);
+};
+
+// GET /api/users/:username/followers  -> people who follow this user
+export const getFollowers = async (req, res) => {
+  const user = await User.findOne({ username: req.params.username }).populate("followers", "name username avatar");
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.json(user.followers);
+};
+
+// GET /api/users/:username/following  -> people this user follows
+export const getFollowing = async (req, res) => {
+  const user = await User.findOne({ username: req.params.username }).populate("following", "name username avatar");
+  if (!user) return res.status(404).json({ message: "User not found" });
+  res.json(user.following);
 };
 
 // PUT /api/users/profile  (form-data: name, bio, avatar)

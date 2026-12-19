@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Avatar from "../components/Avatar";
 import Icon from "../components/Icon";
 import FollowButton from "../components/FollowButton";
+import PostGrid from "../components/PostGrid";
 import { searchUsers } from "../store/usersSlice";
 import { fetchExplorePosts } from "../store/postsSlice";
 
@@ -71,11 +72,7 @@ export default function Explore() {
       {trending.length > 0 && (
         <>
           <h2 className="section-title">Trending posts 🔥</h2>
-          <div className="trending-grid">
-            {trending.map((post) => (
-              <img key={post._id} src={post.image} alt="trending" className="trending-image" />
-            ))}
-          </div>
+          <PostGrid posts={trending} />
         </>
       )}
     </div>

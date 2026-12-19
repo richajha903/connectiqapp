@@ -15,6 +15,4 @@
   .person-followers { @apply text-xs text-base-content/60; }
   .person-follow-button { @apply mt-2 w-full; }
 
-  .trending-grid { @apply grid grid-cols-3 gap-1 sm:gap-3; }
-  .trending-image { @apply aspect-square w-full cursor-pointer rounded-box object-cover hover:opacity-80; }
 }

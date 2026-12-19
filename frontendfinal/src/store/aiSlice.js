@@ -17,9 +17,10 @@ export const fetchSmartReplies = createAsyncThunk("ai/fetchSmartReplies", async 
 });
 
 // POST /api/ai/summarize/:userId  -> AI Conversation Summarizer
+// Returns { title, description, other: { point, role }, you: { point, role }, takeaways, status, tone }
 export const summarizeChat = createAsyncThunk("ai/summarizeChat", async (userId) => {
   const res = await api.post(`/ai/summarize/${userId}`);
-  return res.data.summary;
+  return res.data;
 });
 
 // ---------- Slice ----------
@@ -29,7 +30,7 @@ const aiSlice = createSlice({
   initialState: {
     captions: [],
     replies: [],
-    summary: [],
+    summary: null, // AI chat summary (null = not shown)
     loading: "", // "captions" | "replies" | "summary" | ""
     captionError: "", // shown in Create Post
     chatError: "", // shown in Chat
@@ -40,7 +41,7 @@ const aiSlice = createSlice({
       state.captionError = "";
     },
     clearSummary: (state) => {
-      state.summary = [];
+      state.summary = null;
     },
   },
   extraReducers: (builder) => {
@@ -87,7 +88,7 @@ const aiSlice = createSlice({
       // New chat opened -> clear old AI results. Message sent -> clear replies.
       .addCase(openChat.pending, (state) => {
         state.replies = [];
-        state.summary = [];
+        state.summary = null;
         state.chatError = "";
       })
       .addCase(sendMessage.fulfilled, (state) => {

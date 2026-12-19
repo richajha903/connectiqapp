@@ -1,6 +1,8 @@
 import { Router } from "express";
 import {
   getProfile,
+  getFollowers,
+  getFollowing,
   updateProfile,
   toggleFollow,
   searchUsers,
@@ -16,6 +18,8 @@ router.get("/search", searchUsers);
 router.get("/suggested", getSuggestedUsers);
 router.put("/profile", upload.single("avatar"), updateProfile);
 router.post("/:id/follow", toggleFollow);
+router.get("/:username/followers", getFollowers);
+router.get("/:username/following", getFollowing);
 router.get("/:username", getProfile); // keep last, so "/search" is not read as a username
 
 export default router;

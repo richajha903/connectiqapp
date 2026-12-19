@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
     bio: { type: String, default: "", maxlength: 150 },
     followers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     following: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+    saved: [{ type: mongoose.Schema.Types.ObjectId, ref: "Post" }], // bookmarked posts
   },
   { timestamps: true } // adds createdAt and updatedAt
 );

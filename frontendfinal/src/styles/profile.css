@@ -18,7 +18,9 @@
   .profile-action-button { @apply flex-1 rounded-full sm:flex-none; }
   .profile-bio { @apply mt-3 text-center sm:text-left; }
 
-  .profile-stats { @apply mt-4 grid grid-cols-3 rounded-box bg-base-200 py-3 text-center; }
+  .profile-stats { @apply mt-4 grid grid-cols-3 rounded-box bg-base-200 py-1 text-center; }
+  .profile-stat { @apply rounded-box py-2; }
+  .profile-stat.is-clickable { @apply cursor-pointer hover:bg-base-300; }
   .profile-stat-value { @apply text-lg font-bold sm:text-2xl; }
   .profile-stat-label { @apply text-xs text-base-content/60 sm:text-sm; }
 
@@ -26,21 +28,19 @@
   .profile-tab { @apply gap-2; }
   .profile-tab-active { @apply text-primary; }
 
-  /* Posts grid with hover overlay */
-  .profile-post-grid { @apply mt-4 grid grid-cols-3 gap-1 sm:gap-3; }
-  .profile-post { @apply relative cursor-pointer overflow-hidden rounded-box; }
-  .profile-post-image { @apply aspect-square w-full object-cover transition hover:scale-105; }
-  .profile-post-overlay {
-    @apply pointer-events-none absolute inset-0 hidden items-center justify-center gap-4 bg-black/40 font-semibold text-white
-      sm:flex sm:opacity-0 sm:transition;
-  }
-  .profile-post:hover .profile-post-overlay { @apply opacity-100; }
-  .overlay-stat { @apply flex items-center gap-1; }
-
   .saved-empty { @apply mt-10 text-center text-base-content/60; }
   .saved-empty-icon { @apply mx-auto; }
 
   /* Edit profile modal */
   .edit-avatar-row { @apply mt-4 flex items-center gap-4; }
   .edit-profile-input { @apply w-full; }
+
+  /* Followers / Following popup */
+  .follow-list-box { @apply max-w-md; }
+  .follow-list-header { @apply mb-3 flex items-center justify-between; }
+  .follow-list { @apply max-h-96 space-y-1 overflow-y-auto; }
+  .follow-list-item { @apply flex items-center gap-3 rounded-box p-2 hover:bg-base-200; }
+  .follow-list-user { @apply flex min-w-0 flex-1 items-center gap-3; }
+  .follow-list-names { @apply min-w-0; }
+  .follow-list-empty { @apply py-8 text-center; }
 }

@@ -1,6 +1,10 @@
 import Conversation, { findConversation } from "../models/Conversation.js";
 import Message from "../models/Message.js";
+import Post from "../models/Post.js";
 import { emitToUser } from "../socket/socket.js";
+
+// For a shared post, send its photo, caption and author's username (to show a small preview)
+const SHARED_POST = { path: "post", select: "image caption user", populate: { path: "user", select: "username" } };
 
 // GET /api/chat  -> my chat list (left side of the Chat page)
 export const getConversations = async (req, res) => {
@@ -25,15 +29,16 @@ export const getMessages = async (req, res) => {
   const conversation = await findConversation(req.user._id, req.params.userId);
   if (!conversation) return res.json([]); // no chat yet
 
-  const messages = await Message.find({ conversation: conversation._id }).sort({ createdAt: 1 });
+  const messages = await Message.find({ conversation: conversation._id }).sort({ createdAt: 1 }).populate(SHARED_POST);
   res.json(messages);
 };
 
-// POST /api/chat/:userId  (body: text)  -> send a message
+// POST /api/chat/:userId  (body: text, postId)  -> send a message (postId = share a post)
 export const sendMessage = async (req, res) => {
-  const { text } = req.body;
+  const { text = "", postId } = req.body;
   const receiverId = req.params.userId;
-  if (!text?.trim()) return res.status(400).json({ message: "Message cannot be empty" });
+  if (!text.trim() && !postId) return res.status(400).json({ message: "Message cannot be empty" });
+  if (postId && !(await Post.exists({ _id: postId }))) return res.status(404).json({ message: "Post not found" });
 
   // First message? Create the conversation
   let conversation = await findConversation(req.user._id, receiverId);
@@ -41,7 +46,8 @@ export const sendMessage = async (req, res) => {
     conversation = await Conversation.create({ participants: [req.user._id, receiverId] });
   }
 
-  const message = await Message.create({ conversation: conversation._id, sender: req.user._id, text });
+  const message = await Message.create({ conversation: conversation._id, sender: req.user._id, text, post: postId });
+  await message.populate(SHARED_POST);
 
   conversation.lastMessage = message._id;
   await conversation.save();

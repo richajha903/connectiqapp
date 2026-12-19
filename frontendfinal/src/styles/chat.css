@@ -32,6 +32,16 @@
   .chat-contact { @apply min-w-0 flex-1; }
   .contact-status { @apply text-xs text-base-content/50; }
   .contact-status.is-online { @apply text-success; }
+  .typing-text { @apply font-medium text-primary; }
+  .typing-bubble { @apply flex items-center; }
+
+  /* Shared post inside a chat bubble */
+  .shared-post { @apply block w-56 overflow-hidden rounded-box bg-base-100 text-base-content; }
+  .shared-post-image { @apply aspect-square w-full object-cover; }
+  .shared-post-info { @apply p-2; }
+  .shared-post-user { @apply text-xs font-semibold; }
+  .shared-post-caption { @apply line-clamp-2 text-xs text-base-content/70; }
+  .shared-post-deleted { @apply italic opacity-70; }
   .summarize-button { @apply rounded-full; }
   .summarize-label { @apply hidden sm:inline; }
 
@@ -41,10 +51,20 @@
 
   /* AI summary card */
   .ai-summary-card {
-    @apply mx-auto mb-4 max-w-lg rounded-box border border-primary/20 bg-base-100 p-4 shadow-sm;
+    @apply mx-auto mb-4 max-w-xl rounded-box border border-primary/20 bg-base-100 p-4 shadow-sm sm:p-5;
   }
-  .ai-summary-header { @apply mb-2 flex items-center justify-between; }
+  .ai-summary-header { @apply mb-2 flex items-center gap-2; }
+  .ai-summary-header .ai-label { @apply flex-1; }
   .ai-summary-list { @apply list-disc space-y-1 pl-5 text-sm; }
+
+  /* Compact summary: title, two people side by side, takeaways, status + tone chips */
+  .summary-title { @apply mt-1 font-bold; }
+  .summary-people { @apply my-3 grid gap-3 border-y border-base-300 py-3 sm:grid-cols-2; }
+  .summary-person-name { @apply font-semibold; }
+  .summary-point { @apply mt-1 text-sm; }
+  .summary-role { @apply text-xs text-base-content/60; }
+  .summary-heading { @apply mt-3 mb-1 text-sm font-semibold; }
+  .summary-chips { @apply flex flex-wrap gap-1.5; }
 
   /* AI smart replies */
   .smart-reply-bar { @apply shrink-0 border-t border-base-300 bg-base-100 px-3 pt-3 sm:px-4; }

@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import Chat from "./pages/Chat";
 import Profile from "./pages/Profile";
+import PostPage from "./pages/PostPage";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -50,6 +51,7 @@ export default function App() {
         <Route path="/chat" element={<Chat />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/profile/:username" element={<Profile />} />
+        <Route path="/post/:id" element={<PostPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" />} />

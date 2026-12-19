@@ -26,4 +26,45 @@
   .comment-form { @apply mt-3 flex items-center gap-2 border-t border-base-300 px-3 py-2 sm:px-4; }
   .comment-input { @apply flex-1 focus:outline-none; }
   .comment-submit { @apply text-primary no-underline; }
+
+  /* Share popup */
+  .share-box { @apply max-w-md; }
+  .share-header { @apply mb-3 flex items-center justify-between; }
+  .share-search { @apply w-full; }
+  .share-list { @apply my-3 max-h-80 space-y-1 overflow-y-auto; }
+  .share-person { @apply flex cursor-pointer items-center gap-3 rounded-box p-2 hover:bg-base-200; }
+  .share-person-names { @apply min-w-0 flex-1; }
+  .share-empty { @apply py-8 text-center; }
+  .share-message { @apply mb-3 w-full; }
+  .share-footer { @apply flex items-center justify-between gap-2; }
+  .share-send-button { @apply min-w-28; }
+
+  /* Post grid (Profile, Saved, Explore) with hover overlay */
+  .post-grid { @apply mt-4 grid grid-cols-3 gap-1 sm:gap-3; }
+  .post-grid-item { @apply relative cursor-pointer overflow-hidden rounded-box; }
+  .post-grid-image { @apply aspect-square w-full object-cover transition hover:scale-105; }
+  .post-grid-overlay {
+    @apply pointer-events-none absolute inset-0 hidden items-center justify-center gap-4 bg-black/40 font-semibold text-white
+      sm:flex sm:opacity-0 sm:transition;
+  }
+  .post-grid-item:hover .post-grid-overlay { @apply opacity-100; }
+  .overlay-stat { @apply flex items-center gap-1; }
+
+  /* Post popup (Instagram style): photo left, details right. On mobile: photo on top */
+  /* "!" = override daisyUI's default popup width (32rem) */
+  .post-modal {
+    @apply grid max-h-[90vh] w-11/12 max-w-6xl! overflow-y-auto p-0
+      md:h-[85vh] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:overflow-hidden;
+  }
+  .post-modal-image-wrapper { @apply bg-base-200 md:h-full; }
+  .post-modal-image { @apply max-h-[55vh] w-full object-cover md:h-full md:max-h-none; }
+  .post-modal-side { @apply flex min-h-0 flex-col; }
+  .post-modal-header { @apply flex items-center gap-3 border-b border-base-300 p-3; }
+  .post-modal-comments { @apply min-h-0 flex-1 space-y-4 overflow-y-auto p-4 text-sm; }
+  .modal-comment { @apply flex gap-3; }
+  .modal-comment-time { @apply mt-1 text-xs text-base-content/50; }
+  .post-modal-footer { @apply border-t border-base-300 px-3 pt-2; }
+
+  /* Shared post page: /post/:id */
+  .single-post-page { @apply mx-auto w-full max-w-xl px-3 py-5 sm:py-8; }
 }

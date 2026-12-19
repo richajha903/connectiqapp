@@ -1,6 +1,7 @@
 /* ===== Create Post modal + AI Caption Generator ===== */
 @layer components {
-  .create-post-box { @apply max-w-2xl p-0; }
+  /* "!" = override daisyUI's default popup width (32rem), so the popup can be wider */
+  .create-post-box { @apply w-11/12 max-w-4xl! p-0; }
 
   .modal-header { @apply flex items-center justify-between border-b border-base-300 px-4 py-3 sm:px-6 sm:py-4; }
   .modal-title { @apply text-lg font-bold; }
@@ -8,7 +9,7 @@
   .modal-footer-buttons { @apply flex gap-2; }
   .share-button { @apply px-8; }
 
-  .create-post-content { @apply grid gap-4 p-4 sm:gap-6 sm:p-6 md:grid-cols-2; }
+  .create-post-content { @apply grid gap-4 p-4 sm:gap-8 sm:p-8 md:grid-cols-2; }
 
   /* Image upload area */
   .image-upload-area {
@@ -30,8 +31,8 @@
   .ai-caption-panel { @apply rounded-box border border-primary/20 bg-primary/5 p-4; }
   .ai-caption-panel .ai-label { @apply mb-2; }
   .keyword-input { @apply w-full; }
-  .tone-switcher { @apply mt-2 w-full; }
-  .tone-button { @apply flex-1; }
+  .tone-switcher { @apply mt-2 grid w-full grid-cols-3; } /* 3 equal buttons, always inside the box */
+  .tone-button { @apply px-1; }
   .generate-button { @apply mt-3 w-full; }
 
   .caption-suggestion-list { @apply mt-3 space-y-2; }

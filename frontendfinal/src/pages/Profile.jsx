@@ -3,18 +3,21 @@ import { useParams, Link } from "react-router-dom";
 import Avatar from "../components/Avatar";
 import Icon from "../components/Icon";
 import FollowButton from "../components/FollowButton";
+import PostGrid from "../components/PostGrid";
+import FollowListModal from "../components/FollowListModal";
 import { useDispatch, useSelector } from "react-redux";
 import { updateProfile, clearError } from "../store/authSlice";
 import { fetchProfile } from "../store/usersSlice";
-import { fetchUserPosts } from "../store/postsSlice";
+import { fetchUserPosts, fetchSavedPosts } from "../store/postsSlice";
 
 export default function Profile() {
   const dispatch = useDispatch();
   const { user: me, submitting: saving, error } = useSelector((state) => state.auth);
   const { profile, profileNotFound } = useSelector((state) => state.users);
-  const posts = useSelector((state) => state.posts.profilePosts);
+  const { profilePosts: posts, savedPosts } = useSelector((state) => state.posts);
   const { username = me.username } = useParams(); // no username in the URL = my own profile
   const [tab, setTab] = useState("posts");
+  const [followListType, setFollowListType] = useState(null); // "followers" | "following" | null (closed)
 
   // Edit profile form inputs
   const [form, setForm] = useState({ name: "", bio: "" });
@@ -24,6 +27,11 @@ export default function Profile() {
     dispatch(fetchProfile(username));
     dispatch(fetchUserPosts(username));
   }, [username, dispatch]);
+
+  // Saved tab opened -> load my saved posts
+  useEffect(() => {
+    if (tab === "saved") dispatch(fetchSavedPosts());
+  }, [tab, dispatch]);
 
   if (profileNotFound) return <div className="profile-page"><div className="empty-state">User not found 😕</div></div>;
   if (!profile) {
@@ -35,11 +43,13 @@ export default function Profile() {
   }
 
   const isMe = profile._id === me._id;
+  const showSaved = isMe && tab === "saved"; // only I can see my saved posts
 
+  // type: which list opens when the stat is clicked (Posts has no list)
   const stats = [
     { label: "Posts", value: posts.length },
-    { label: "Followers", value: profile.followers.length },
-    { label: "Following", value: profile.following.length },
+    { label: "Followers", value: profile.followers.length, type: "followers" },
+    { label: "Following", value: profile.following.length, type: "following" },
   ];
 
   const openEditProfile = () => {
@@ -99,10 +109,14 @@ export default function Profile() {
           {/* Stats */}
           <div className="profile-stats">
             {stats.map((s) => (
-              <div key={s.label}>
+              <button
+                key={s.label}
+                onClick={() => s.type && setFollowListType(s.type)}
+                className={`profile-stat ${s.type ? "is-clickable" : ""}`}
+              >
                 <p className="profile-stat-value">{s.value.toLocaleString()}</p>
                 <p className="profile-stat-label">{s.label}</p>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -112,45 +126,44 @@ export default function Profile() {
       <div role="tablist" className="tabs tabs-border profile-tabs">
         <button
           role="tab"
-          className={`tab profile-tab ${tab === "posts" ? "tab-active profile-tab-active" : ""}`}
+          className={`tab profile-tab ${!showSaved ? "tab-active profile-tab-active" : ""}`}
           onClick={() => setTab("posts")}
         >
           <Icon name="photo" className="icon-sm" /> Posts
         </button>
-        <button
-          role="tab"
-          className={`tab profile-tab ${tab === "saved" ? "tab-active profile-tab-active" : ""}`}
-          onClick={() => setTab("saved")}
-        >
-          <Icon name="bookmark" className="icon-sm" /> Saved
-        </button>
+        {isMe && (
+          <button
+            role="tab"
+            className={`tab profile-tab ${showSaved ? "tab-active profile-tab-active" : ""}`}
+            onClick={() => setTab("saved")}
+          >
+            <Icon name="bookmark" className="icon-sm" /> Saved
+          </button>
+        )}
       </div>
 
-      {/* ---------- Posts grid ---------- */}
-      {tab === "posts" ? (
-        posts.length === 0 ? (
+      {/* ---------- Posts / Saved grid (click a post to open it) ---------- */}
+      {showSaved ? (
+        savedPosts.length === 0 ? (
           <div className="saved-empty">
-            <Icon name="photo" className="icon-xl saved-empty-icon" />
-            <p>No posts yet</p>
+            <Icon name="bookmark" className="icon-xl saved-empty-icon" />
+            <p>No saved posts yet. Tap the bookmark on any post to save it.</p>
           </div>
         ) : (
-          <div className="profile-post-grid">
-            {posts.map((post) => (
-              <div key={post._id} className="profile-post">
-                <img src={post.image} alt="post" className="profile-post-image" />
-                <div className="profile-post-overlay">
-                  <span className="overlay-stat"><Icon name="heart" filled className="icon-sm" /> {post.likes.length}</span>
-                  <span className="overlay-stat"><Icon name="chat" filled className="icon-sm" /> {post.comments.length}</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <PostGrid posts={savedPosts} />
         )
-      ) : (
+      ) : posts.length === 0 ? (
         <div className="saved-empty">
-          <Icon name="bookmark" className="icon-xl saved-empty-icon" />
-          <p>Saved posts will appear here</p>
+          <Icon name="photo" className="icon-xl saved-empty-icon" />
+          <p>No posts yet</p>
         </div>
+      ) : (
+        <PostGrid posts={posts} />
+      )}
+
+      {/* ---------- Followers / Following popup ---------- */}
+      {followListType && (
+        <FollowListModal username={profile.username} type={followListType} onClose={() => setFollowListType(null)} />
       )}
 
       {/* ---------- Edit profile modal ---------- */}

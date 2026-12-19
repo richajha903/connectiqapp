@@ -44,6 +44,12 @@ export const toggleFollow = createAsyncThunk("auth/toggleFollow", async (userId,
   return { userId, following: res.data.following, myId: getState().auth.user._id };
 });
 
+// POST /api/posts/:id/save  -> save or unsave a post (bookmark)
+export const toggleSave = createAsyncThunk("auth/toggleSave", async (postId) => {
+  const res = await api.post(`/posts/${postId}/save`);
+  return { postId, saved: res.data.saved };
+});
+
 // Logout: remove the token and clear the user
 export const logoutUser = () => (dispatch) => {
   localStorage.removeItem("token");
@@ -81,6 +87,11 @@ const authSlice = createSlice({
         const { userId, following } = action.payload;
         const list = state.user.following;
         state.user.following = following ? [...list, userId] : list.filter((id) => id !== userId);
+      })
+      .addCase(toggleSave.fulfilled, (state, action) => {
+        const { postId, saved } = action.payload;
+        const list = state.user.saved;
+        state.user.saved = saved ? [...list, postId] : list.filter((id) => id !== postId);
       })
       // login, signup and updateProfile are all forms -> same loading + error handling
       .addMatcher(isPending(login, signup, updateProfile), (state) => {
